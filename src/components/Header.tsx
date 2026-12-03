@@ -1,8 +1,19 @@
+
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Phone, Mail, ChevronUp, ChevronDown } from "lucide-react";
+import {
+  Menu,
+  X,
+  Phone,
+  Mail,
+  ChevronUp,
+  ChevronDown,
+  ExternalLink,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+const LOGIN_URL = "https://devamathacollege.relents.in";
 
 const navLinks = [
   {
@@ -128,9 +139,8 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
-  const [dismissedDesktopDropdown, setDismissedDesktopDropdown] = useState<
-    string | null
-  >(null);
+  const [dismissedDesktopDropdown, setDismissedDesktopDropdown] =
+    useState<string | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const scrollToHash = useCallback((href: string) => {
@@ -174,12 +184,15 @@ const Header = () => {
         <div className="container flex justify-between items-center py-4">
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5" /> dmc@devamathacollege.ac.in
+              <Mail className="w-3.5 h-3.5" />
+              dmc@devamathacollege.ac.in
             </span>
             <span className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5" /> 9188702610
+              <Phone className="w-3.5 h-3.5" />
+              9188702610
             </span>
           </div>
+
           <div className="flex items-center gap-4">
             <a
               href="tel:9400111818"
@@ -188,6 +201,7 @@ const Header = () => {
               <Phone className="w-3.5 h-3.5" />
               Admission Nodal Officer - 9400111818
             </a>
+
             <a
               href="https://feebook.southindianbank.bank.in/FeeBookUser/org?id=346"
               target="_blank"
@@ -223,12 +237,17 @@ const Header = () => {
           </a>
         </div>
       </div>
+
       {/* Main nav */}
       <motion.header
         initial={{ y: -80 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
-        className={`sticky top-0 z-50 transition-all duration-500 ${scrolled ? "bg-card/95 backdrop-blur-xl shadow-lg shadow-college-navy/5" : "bg-card/80 backdrop-blur-sm"}`}
+        className={`sticky top-0 z-50 transition-all duration-500 ${
+          scrolled
+            ? "bg-card/95 backdrop-blur-xl shadow-lg shadow-college-navy/5"
+            : "bg-card/80 backdrop-blur-sm"
+        }`}
       >
         <div className="container flex min-h-[88px] items-center gap-3 py-2 xl:min-h-[104px] xl:gap-4">
           <Link to="/" className="flex flex-shrink-0 items-center">
@@ -239,6 +258,7 @@ const Header = () => {
             />
           </Link>
 
+          {/* Desktop navigation */}
           <nav className="hidden lg:flex flex-1 items-center justify-end gap-0.5 xl:gap-1.5">
             {navLinks.map((link) => (
               <div
@@ -252,6 +272,7 @@ const Header = () => {
                   className="relative flex items-center gap-1 rounded-md px-1.5 py-3 text-xs font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-primary focus:bg-secondary focus:text-primary focus:outline-none xl:px-2 xl:text-sm 2xl:text-base"
                 >
                   {link.label}
+
                   {link.children?.length ? (
                     <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
                   ) : null}
@@ -259,7 +280,9 @@ const Header = () => {
 
                 {link.children?.length ? (
                   <div
-                    className={`pointer-events-none absolute top-full ${getDropdownPosition(link.dropdownAlign)} z-50 min-w-60 pt-2 opacity-0 translate-y-2 transition-all duration-200 ${
+                    className={`pointer-events-none absolute top-full ${getDropdownPosition(
+                      link.dropdownAlign
+                    )} z-50 min-w-60 pt-2 opacity-0 translate-y-2 transition-all duration-200 ${
                       dismissedDesktopDropdown === link.href
                         ? "hidden"
                         : "group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100"
@@ -269,6 +292,7 @@ const Header = () => {
                       <div className="border-b border-border bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-wide text-primary-foreground">
                         {link.label}
                       </div>
+
                       <div className="max-h-[70vh] overflow-y-auto py-2">
                         {link.children.map((child) => (
                           <Link
@@ -277,6 +301,7 @@ const Header = () => {
                             onClick={() => {
                               scrollToHash(child.href);
                               setDismissedDesktopDropdown(link.href);
+
                               if (
                                 document.activeElement instanceof HTMLElement
                               ) {
@@ -296,8 +321,34 @@ const Header = () => {
             ))}
           </nav>
 
+          {/* Desktop Login button */}
+          <a
+            href={LOGIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden lg:inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition-all duration-200 hover:bg-accent/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 xl:px-5"
+          >
+            Log In
+            <ExternalLink className="h-4 w-4" />
+          </a>
+
+          {/* Mobile Login button */}
+          <a
+            href={LOGIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lg:hidden ml-auto inline-flex flex-shrink-0 items-center justify-center gap-1.5 rounded-md bg-accent px-3 py-2 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent/90 sm:text-sm"
+          >
+            Log In
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+
+          {/* Mobile menu toggle */}
           <button
-            className="ml-auto lg:hidden p-2 text-foreground"
+            type="button"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="lg:hidden p-2 text-foreground"
             onClick={() => {
               setMobileOpen((open) => !open);
               setMobileExpanded(null);
@@ -357,6 +408,7 @@ const Header = () => {
                       >
                         {link.label}
                       </Link>
+
                       {link.children?.length ? (
                         <button
                           type="button"
@@ -364,7 +416,7 @@ const Header = () => {
                           aria-expanded={mobileExpanded === link.href}
                           onClick={() =>
                             setMobileExpanded((current) =>
-                              current === link.href ? null : link.href,
+                              current === link.href ? null : link.href
                             )
                           }
                           className="mr-1 flex h-10 w-10 items-center justify-center rounded-md text-foreground/70 hover:bg-secondary hover:text-primary"
@@ -377,6 +429,7 @@ const Header = () => {
                         </button>
                       ) : null}
                     </div>
+
                     {link.children?.length ? (
                       <AnimatePresence initial={false}>
                         {mobileExpanded === link.href && (
@@ -434,6 +487,7 @@ const Header = () => {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Scroll to top"
             className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-primary text-primary-foreground shadow-xl hover:bg-primary/90 flex items-center justify-center transition-colors"
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.9 }}
