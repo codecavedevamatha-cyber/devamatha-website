@@ -11,10 +11,10 @@ const renderHeader = () =>
   );
 
 describe("Header Login dropdown", () => {
-  it("toggles Faculty Login and Student Login links from the header Log In button", () => {
+  it("toggles Faculty Login and Student Login links from the header Login button", () => {
     renderHeader();
 
-    const loginButtons = screen.getAllByRole("button", { name: /log in/i });
+    const loginButtons = screen.getAllByRole("button", { name: /^login$/i });
     expect(loginButtons.length).toBeGreaterThanOrEqual(2);
 
     fireEvent.click(loginButtons[0]);
@@ -49,7 +49,7 @@ describe("Header Login dropdown", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /open menu/i }));
     fireEvent.click(
-      screen.getByRole("button", { name: /toggle log in submenu/i })
+      screen.getByRole("button", { name: /toggle login submenu/i })
     );
 
     const facultyLink = screen.getByRole("link", { name: /faculty login/i });

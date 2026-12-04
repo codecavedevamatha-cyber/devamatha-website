@@ -163,7 +163,7 @@ const LoginDropdownMenu = ({
   >
     <div className="overflow-hidden rounded-xl border border-border bg-white shadow-2xl shadow-college-navy/20 ring-1 ring-black/5">
       <div className="border-b border-border bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-wide text-primary-foreground">
-        Log In
+        Login
       </div>
       <div className="py-2">
         {loginLinks.map((option) => (
@@ -422,7 +422,7 @@ const Header = () => {
               onClick={() => setDesktopLoginOpen((open) => !open)}
               className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-accent-foreground shadow-sm transition-all duration-200 hover:bg-accent/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 xl:gap-2 xl:px-5 xl:py-2.5 xl:text-sm"
             >
-              Log In
+              Login
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
                   desktopLoginOpen ? "rotate-180" : ""
@@ -455,7 +455,7 @@ const Header = () => {
               }}
               className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-accent px-2.5 py-2 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:px-3 sm:text-sm"
             >
-              Log In
+              Login
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${
                   mobileLoginOpen ? "rotate-180" : ""
@@ -602,7 +602,7 @@ const Header = () => {
                 >
                   <button
                     type="button"
-                    aria-label="Toggle Log In submenu"
+                    aria-label="Toggle Login submenu"
                     aria-expanded={mobileExpanded === "login"}
                     onClick={() =>
                       setMobileExpanded((current) =>
@@ -611,7 +611,7 @@ const Header = () => {
                     }
                     className="flex w-full items-center justify-between rounded-md px-4 py-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-primary"
                   >
-                    <span>Log In</span>
+                    <span>Login</span>
                     <ChevronDown
                       className={`h-4 w-4 transition-transform ${
                         mobileExpanded === "login" ? "rotate-180" : ""
