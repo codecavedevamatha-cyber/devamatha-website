@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -14,6 +14,17 @@ import {
 import { Button } from "@/components/ui/button";
 
 const LOGIN_URL = "https://devamathacollege.relents.in";
+
+const loginLinks = [
+  {
+    label: "Faculty Login",
+    href: LOGIN_URL,
+  },
+  {
+    label: "Student Login",
+    href: `${LOGIN_URL}/student`,
+  },
+];
 
 const navLinks = [
   {
@@ -134,14 +145,59 @@ const getDropdownPosition = (align?: string) => {
   return "left-1/2 -translate-x-1/2";
 };
 
+const LoginDropdownMenu = ({
+  onSelect,
+  className = "",
+}: {
+  onSelect: () => void;
+  className?: string;
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 8 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: 8 }}
+    transition={{ duration: 0.15 }}
+    role="menu"
+    aria-label="Login portals"
+    className={`absolute right-0 top-full z-50 max-w-[calc(100vw-1rem)] ${className}`}
+  >
+    <div className="overflow-hidden rounded-xl border border-border bg-white shadow-2xl shadow-college-navy/20 ring-1 ring-black/5">
+      <div className="border-b border-border bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-wide text-primary-foreground">
+        Log In
+      </div>
+      <div className="py-2">
+        {loginLinks.map((option) => (
+          <a
+            key={option.label}
+            href={option.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            onClick={onSelect}
+            className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-secondary hover:text-primary focus:bg-secondary focus:text-primary focus:outline-none"
+          >
+            <span>{option.label}</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </motion.div>
+);
+
 const Header = () => {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const [desktopLoginOpen, setDesktopLoginOpen] = useState(false);
+  const [mobileLoginOpen, setMobileLoginOpen] = useState(false);
   const [dismissedDesktopDropdown, setDismissedDesktopDropdown] =
     useState<string | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+
+  const desktopLoginRef = useRef<HTMLDivElement>(null);
+  const mobileLoginRef = useRef<HTMLDivElement>(null);
 
   const scrollToHash = useCallback((href: string) => {
     const hash = href.split("#")[1];
@@ -171,6 +227,37 @@ const Header = () => {
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, [onScroll]);
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
+      if (
+        desktopLoginRef.current &&
+        !desktopLoginRef.current.contains(target)
+      ) {
+        setDesktopLoginOpen(false);
+      }
+      if (mobileLoginRef.current && !mobileLoginRef.current.contains(target)) {
+        setMobileLoginOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDesktopLoginOpen(false);
+        setMobileLoginOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   return (
     <>
@@ -249,17 +336,17 @@ const Header = () => {
             : "bg-card/80 backdrop-blur-sm"
         }`}
       >
-        <div className="container flex min-h-[88px] items-center gap-3 py-2 xl:min-h-[104px] xl:gap-4">
-          <Link to="/" className="flex flex-shrink-0 items-center">
+        <div className="container flex min-h-[72px] items-center gap-2 py-2 sm:min-h-[88px] sm:gap-3 xl:min-h-[104px] xl:gap-4">
+          <Link to="/" className="flex min-w-0 flex-shrink-0 items-center">
             <img
               src="/img/logo&typo.png"
               alt="Deva Matha College"
-              className="h-16 md:h-20 xl:h-[88px] w-auto object-contain"
+              className="h-11 w-auto max-w-[46vw] object-contain sm:h-14 sm:max-w-none md:h-16 lg:h-12 xl:h-[72px] 2xl:h-[88px]"
             />
           </Link>
 
           {/* Desktop navigation */}
-          <nav className="hidden lg:flex flex-1 items-center justify-end gap-0.5 xl:gap-1.5">
+          <nav className="hidden lg:flex min-w-0 flex-1 items-center justify-end gap-0.5 xl:gap-1 2xl:gap-1.5">
             {navLinks.map((link) => (
               <div
                 key={link.href}
@@ -269,12 +356,12 @@ const Header = () => {
                 <Link
                   to={link.href}
                   onClick={() => scrollToHash(link.href)}
-                  className="relative flex items-center gap-1 rounded-md px-1.5 py-3 text-xs font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-primary focus:bg-secondary focus:text-primary focus:outline-none xl:px-2 xl:text-sm 2xl:text-base"
+                  className="relative flex items-center gap-1 whitespace-nowrap rounded-md px-1 py-2.5 text-[11px] font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-primary focus:bg-secondary focus:text-primary focus:outline-none xl:px-1.5 xl:py-3 xl:text-sm 2xl:px-2 2xl:text-base"
                 >
                   {link.label}
 
                   {link.children?.length ? (
-                    <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
+                    <ChevronDown className="h-3 w-3 shrink-0 transition-transform group-hover:rotate-180 group-focus-within:rotate-180 xl:h-3.5 xl:w-3.5" />
                   ) : null}
                 </Link>
 
@@ -282,7 +369,7 @@ const Header = () => {
                   <div
                     className={`pointer-events-none absolute top-full ${getDropdownPosition(
                       link.dropdownAlign
-                    )} z-50 min-w-60 pt-2 opacity-0 translate-y-2 transition-all duration-200 ${
+                    )} z-50 min-w-60 max-w-[calc(100vw-1rem)] pt-2 opacity-0 translate-y-2 transition-all duration-200 ${
                       dismissedDesktopDropdown === link.href
                         ? "hidden"
                         : "group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100"
@@ -321,37 +408,81 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* Desktop Login button */}
-          <a
-            href={LOGIN_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden lg:inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition-all duration-200 hover:bg-accent/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 xl:px-5"
+          {/* Desktop Login dropdown */}
+          <div
+            ref={desktopLoginRef}
+            className="relative hidden lg:block flex-shrink-0"
+            onMouseEnter={() => setDesktopLoginOpen(true)}
+            onMouseLeave={() => setDesktopLoginOpen(false)}
           >
-            Log In
-            <ExternalLink className="h-4 w-4" />
-          </a>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={desktopLoginOpen}
+              onClick={() => setDesktopLoginOpen((open) => !open)}
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-accent-foreground shadow-sm transition-all duration-200 hover:bg-accent/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 xl:gap-2 xl:px-5 xl:py-2.5 xl:text-sm"
+            >
+              Log In
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${
+                  desktopLoginOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-          {/* Mobile Login button */}
-          <a
-            href={LOGIN_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="lg:hidden ml-auto inline-flex flex-shrink-0 items-center justify-center gap-1.5 rounded-md bg-accent px-3 py-2 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent/90 sm:text-sm"
+            <AnimatePresence>
+              {desktopLoginOpen && (
+                <LoginDropdownMenu
+                  className="w-56 pt-2"
+                  onSelect={() => setDesktopLoginOpen(false)}
+                />
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Mobile Login dropdown */}
+          <div
+            ref={mobileLoginRef}
+            className="relative ml-auto flex-shrink-0 lg:hidden"
           >
-            Log In
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={mobileLoginOpen}
+              onClick={() => {
+                setMobileLoginOpen((open) => !open);
+                setMobileOpen(false);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-accent px-2.5 py-2 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:px-3 sm:text-sm"
+            >
+              Log In
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  mobileLoginOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <AnimatePresence>
+              {mobileLoginOpen && (
+                <LoginDropdownMenu
+                  className="mt-2 w-52"
+                  onSelect={() => setMobileLoginOpen(false)}
+                />
+              )}
+            </AnimatePresence>
+          </div>
 
           {/* Mobile menu toggle */}
           <button
             type="button"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="lg:hidden p-2 text-foreground"
+            className="lg:hidden flex-shrink-0 p-2 text-foreground"
             onClick={() => {
               setMobileOpen((open) => !open);
               setMobileExpanded(null);
+              setMobileLoginOpen(false);
             }}
           >
             <AnimatePresence mode="wait">
@@ -462,6 +593,63 @@ const Header = () => {
                     ) : null}
                   </motion.div>
                 ))}
+
+                {/* Mobile drawer Login dropdown */}
+                <motion.div
+                  initial={{ x: -20, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ delay: navLinks.length * 0.05 }}
+                >
+                  <button
+                    type="button"
+                    aria-label="Toggle Log In submenu"
+                    aria-expanded={mobileExpanded === "login"}
+                    onClick={() =>
+                      setMobileExpanded((current) =>
+                        current === "login" ? null : "login"
+                      )
+                    }
+                    className="flex w-full items-center justify-between rounded-md px-4 py-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-primary"
+                  >
+                    <span>Log In</span>
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        mobileExpanded === "login" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {mobileExpanded === "login" && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="ml-4 mb-2 overflow-hidden border-l border-border pl-3"
+                      >
+                        <div className="grid gap-1 py-1">
+                          {loginLinks.map((option) => (
+                            <a
+                              key={option.label}
+                              href={option.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => {
+                                setMobileOpen(false);
+                                setMobileExpanded(null);
+                              }}
+                              className="flex items-center justify-between rounded-md px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
+                            >
+                              <span>{option.label}</span>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                            </a>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
 
                 <Button
                   className="mt-2 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold"
