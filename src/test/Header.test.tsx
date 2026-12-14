@@ -11,7 +11,7 @@ const renderHeader = () =>
   );
 
 describe("Header Login dropdown", () => {
-  it("toggles Faculty Login and Student Login links from the header Login button", () => {
+  it("toggles all login links from the header Login button", () => {
     renderHeader();
 
     const loginButtons = screen.getAllByRole("button", { name: /^login$/i });
@@ -19,32 +19,37 @@ describe("Header Login dropdown", () => {
 
     fireEvent.click(loginButtons[0]);
 
-    const facultyLink = screen.getByRole("menuitem", {
-      name: /faculty login/i,
-    });
-    const studentLink = screen.getByRole("menuitem", {
-      name: /student login/i,
-    });
+    const expectedLinks = [
+      {
+        name: /^faculty login$/i,
+        href: "https://devamathacollege.relents.in",
+      },
+      {
+        name: /^student login$/i,
+        href: "https://devamathacollege.relents.in/student",
+      },
+      {
+        name: /^k-reap college login$/i,
+        href: "https://kannurops.kreap.co.in/?#/kannur",
+      },
+      {
+        name: /^k-reap student login$/i,
+        href: "https://kannurops.kreap.co.in/studentLogin/?#/kannur/studentLogin",
+      },
+    ];
 
-    expect(facultyLink).toHaveAttribute(
-      "href",
-      "https://devamathacollege.relents.in"
-    );
-    expect(facultyLink).toHaveAttribute("target", "_blank");
-    expect(facultyLink).toHaveAttribute("rel", "noopener noreferrer");
-
-    expect(studentLink).toHaveAttribute(
-      "href",
-      "https://devamathacollege.relents.in/student"
-    );
-    expect(studentLink).toHaveAttribute("target", "_blank");
-    expect(studentLink).toHaveAttribute("rel", "noopener noreferrer");
+    for (const expected of expectedLinks) {
+      const link = screen.getByRole("menuitem", { name: expected.name });
+      expect(link).toHaveAttribute("href", expected.href);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(loginButtons[0]).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("shows Faculty Login and Student Login inside the mobile menu drawer", () => {
+  it("shows all login links inside the mobile menu drawer", () => {
     renderHeader();
 
     fireEvent.click(screen.getByRole("button", { name: /open menu/i }));
@@ -52,16 +57,20 @@ describe("Header Login dropdown", () => {
       screen.getByRole("button", { name: /toggle login submenu/i })
     );
 
-    const facultyLink = screen.getByRole("link", { name: /faculty login/i });
-    const studentLink = screen.getByRole("link", { name: /student login/i });
-
-    expect(facultyLink).toHaveAttribute(
+    expect(
+      screen.getByRole("link", { name: /^faculty login$/i })
+    ).toHaveAttribute("href", "https://devamathacollege.relents.in");
+    expect(
+      screen.getByRole("link", { name: /^student login$/i })
+    ).toHaveAttribute("href", "https://devamathacollege.relents.in/student");
+    expect(
+      screen.getByRole("link", { name: /^k-reap college login$/i })
+    ).toHaveAttribute("href", "https://kannurops.kreap.co.in/?#/kannur");
+    expect(
+      screen.getByRole("link", { name: /^k-reap student login$/i })
+    ).toHaveAttribute(
       "href",
-      "https://devamathacollege.relents.in"
-    );
-    expect(studentLink).toHaveAttribute(
-      "href",
-      "https://devamathacollege.relents.in/student"
+      "https://kannurops.kreap.co.in/studentLogin/?#/kannur/studentLogin"
     );
   });
 });
