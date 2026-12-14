@@ -24,6 +24,14 @@ const loginLinks = [
     label: "Student Login",
     href: `${LOGIN_URL}/student`,
   },
+  {
+    label: "K-Reap College Login",
+    href: "https://kannurops.kreap.co.in/?#/kannur",
+  },
+  {
+    label: "K-Reap Student Login",
+    href: "https://kannurops.kreap.co.in/studentLogin/?#/kannur/studentLogin",
+  },
 ];
 
 const navLinks = [
@@ -466,7 +474,7 @@ const Header = () => {
             <AnimatePresence>
               {mobileLoginOpen && (
                 <LoginDropdownMenu
-                  className="mt-2 w-52"
+                  className="mt-2 w-56"
                   onSelect={() => setMobileLoginOpen(false)}
                 />
               )}
